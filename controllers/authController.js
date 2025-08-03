@@ -19,10 +19,22 @@ exports.login = async (req, res) => {
         });
 
         const token = jwt.sign(user.rows[0], SECRET); // No expiry
+        
+        // Set token sebagai httpOnly cookie
+        res.cookie('access_token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production', // Gunakan HTTPS di production
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000 // 1 hari
+        });
+        
         res.json({
             success: true,
             data: {
-                access_token: token,
+                user: {
+                    id: user.rows[0].id,
+                    username: user.rows[0].username
+                }
             },
             message: "Login successful"
         });

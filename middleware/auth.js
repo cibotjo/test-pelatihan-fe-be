@@ -2,12 +2,14 @@ const jwt = require('jsonwebtoken');
 const SECRET = "1234"; // Hardcoded secret (insecure)
 
 module.exports = (req, res, next) => {
-    const token = req.headers['authorization']?.replace('Bearer ', '');
+    // Ambil token dari cookie, bukan dari header
+    const token = req.cookies.access_token;
+    
     if (!token) {
-        res.status(401).json({
+        return res.status(401).json({
             success: false,
-            message: "Invalid token",
-        })
+            message: "Token tidak valid. Silakan login terlebih dahulu.",
+        });
     }
 
     try {
@@ -15,9 +17,10 @@ module.exports = (req, res, next) => {
         req.user = jwt.verify(token, SECRET, {ignoreExpiration: true});
         next();
     } catch (err) {
-        res.status(401).json({
+        return res.status(401).json({
             success: false,
-            message: "Invalid token",
-        })
+            message: "Token tidak valid atau telah kedaluwarsa. Silakan login kembali.",
+            error: err.message
+        });
     }
 };

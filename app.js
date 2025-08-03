@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const cookieParser = require('cookie-parser'); // Tambahan
 const authRoutes = require('./routes/authRoutes');
 const arrivalRoutes = require('./routes/arrivalRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
@@ -8,8 +9,14 @@ const userRoutes = require('./routes/userRoutes');
 
 const app = express();
 
-app.use(cors({origin: '*'})); // Insecure: allow all origins
+// Perbaiki konfigurasi CORS untuk mendukung credentials
+app.use(cors({
+    origin: 'http://localhost:5173', // Ganti dengan origin frontend
+    credentials: true // Penting untuk withCredentials
+}));
 app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(cookieParser()); // Tambahan
 
 // hello api
 app.get('/api/hello', (req, res) => {
